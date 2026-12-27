@@ -123,3 +123,16 @@ Use the `ideas-test` Wrangler environment locally. Set a random token of at leas
 The test bucket is local and separate from site imagery. The fixture simulates a confirmed email, with no outbound delivery. The public staging and production environments have no test-queue binding.
 
 Open `http://127.0.0.1:8787/api/ideas/test-queue/reviewer` to walk through the local reviewer experience with the test token. Create a fictional submission, simulate email verification, then change its status. The queue only lists verified entries. CI exercises the same sequence against Wrangler’s local R2, including invalid and reused verification values. The local reviewer token is for synthetic testing. The live reviewer still needs account-based sign-in.
+
+
+## Phase 2 — approved visual blueprint implementation
+
+- Rebuild the homepage with ivory, navy and gold, a visible concept image and project and participation entry points.
+- Retain the OurOwn computing credit directly below the hero.
+- Redesign Projects as an image-led catalogue with a single full-card link and clear action.
+- Reorganise the WPU story with a hero, readable research sections, appeal steps and project summary.
+- Apply shared design tokens to navigation, gallery, supporting pages and MAGIC Ideas.
+- Keep existing clean URLs, legacy hash routes, image delivery and the practice submission flow.
+- Verify desktop and mobile visitor journeys on the live domain, including keyboard navigation and mobile menu.
+- Save screenshots as a deployment artifact for visual review.
+- Phase 3 publishing and live intake remain separate tracked milestones.

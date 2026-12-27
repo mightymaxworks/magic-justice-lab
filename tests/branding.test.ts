@@ -28,6 +28,6 @@ describe("MAGIC JusTICe Lab brand identity", () => {
     expect(css).toMatch(/\.justice-mark\s*\{[^}]*text-transform:none!important;/);
     expect(css).toContain("footer .justice-mark{display:inline;margin:0}");
     expect(css).toContain("footer .footer-secondary{display:block;margin-top:8px}");
-    expect(css).toContain(".brand{white-space:nowrap;");
+    expect(css).toMatch(/\.brand\s*\{[^}]*white-space:\s*nowrap;/);
   });
 });

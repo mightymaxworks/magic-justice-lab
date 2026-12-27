@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-const staging = "https://magic-justice-lab.mightymaxworks.workers.dev";
+const staging = process.env.SITE_BASE ?? "https://magic.ourown.one";
 
 async function verifyShareMetadata() {
   const queue = await fetch(staging + "/api/ideas/test-queue");
@@ -29,6 +30,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 (async () => {
   await verifyShareMetadata();
+  await mkdir("artifacts/phase2", { recursive: true });
   const browser = await chromium.launch();
   try {
     for (const viewport of [{width: 1440, height: 1000}, {width: 390, height: 844}]) {
@@ -49,7 +51,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
         }
         if (route.name === 'home') {
           assert.match(await page.locator('h1').innerText(), /Imagine Better Justice\.\s+Build It Together\./);
-          assert.equal(await page.locator('.ourown-credit + .wpu-feature a').getAttribute('href'), '/projects/wpu-living-laboratory');
+          assert.equal(await page.locator('.ourown-credit + .featured-section .wpu-feature a').getAttribute('href'), '/projects/wpu-living-laboratory');
           const credit = page.locator('.hero + .ourown-credit');
           await credit.waitFor({state:'visible'});
           assert.match(await credit.innerText(), /Computing powered by OurOwn[\s\S]*Metazone Digital/);
@@ -61,9 +63,21 @@ const { chromium } = createRequire(import.meta.url)("playwright");
         }
         assert.equal(await page.locator('footer .ourown-footer-credit').getAttribute('href'), 'https://ourown.one/');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (!route.hash.includes("#")) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.screenshot({ path: `artifacts/phase2/${viewport.width}-${route.name}.png`, fullPage: true });
+        }
         console.log(viewport.width, route.name, route.count, 'decoded and visible');
       }
       await page.goto(staging + "/projects");
+      await page.getByRole("heading", { name: "Projects", exact: true }).waitFor();
+      if (viewport.width === 390) {
+        const menu = page.getByRole("button", { name: "Menu", exact: true });
+        await menu.click();
+        await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Innovation Labs" }).waitFor({ state: "visible" });
+        await page.getByRole("button", { name: "Close menu" }).click();
+      }
+      await page.screenshot({ path: `artifacts/phase2/${viewport.width}-projects.png`, fullPage: true });
       await page.locator("main .wpu-image").scrollIntoViewIfNeeded();
       await page.locator("main .wpu-image").evaluate(img => img.decode());
       const projectLink = page.getByRole("link", { name: /View case study.*WPU Living Laboratory/ });
@@ -80,9 +94,13 @@ const { chromium } = createRequire(import.meta.url)("playwright");
       await page.getByRole("heading", { name: "AI Governance in Practice: The WPU Living Laboratory" }).waitFor();
       assert.equal(await page.getByRole("link", { name: "World Pickleball Union" }).getAttribute("href"), "https://worldpickleball.world/");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.getByRole("heading", { name: "At a glance" }).waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `artifacts/phase2/${viewport.width}-wpu.png`, fullPage: true });
       await page.getByRole("link", { name: "Explore MAGIC Ideas" }).click();
       await page.getByRole("heading", { name: "MAGIC Ideas", exact: true }).waitFor();
       await page.getByRole("link", { name: "The WPU Living Laboratory" }).waitFor();
+      await page.screenshot({ path: `artifacts/phase2/${viewport.width}-ideas.png`, fullPage: true });
       const form = page.getByRole("form", { name: "Practice an idea submission" });
       await form.getByLabel("I have a project underway").check();
       await form.getByLabel("Short title").fill("Fictional example");
