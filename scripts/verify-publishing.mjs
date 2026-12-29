@@ -27,8 +27,9 @@ try {
   await page.getByRole('status').filter({hasText:token?'Draft saved.':'Practice draft saved'}).waitFor();
   await page.getByRole('button',{name:'Preview page',exact:true}).click();
   await page.getByRole('heading',{name:'Fictional workflow check',exact:true}).waitFor();
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:`artifacts/phase3/${width}-editor-preview.png`,fullPage:true});
+  const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main *')].map(e=>({tag:e.tagName,cls:e.className,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.right>innerWidth+1)}));
+  assert.ok(layout.scroll<=layout.width,JSON.stringify(layout));
   await page.getByRole('button',{name:'Back to editor',exact:true}).click();
   if(!token){assert.ok(await page.getByRole('button',{name:'Publish to website',exact:true}).isDisabled());}
   else {

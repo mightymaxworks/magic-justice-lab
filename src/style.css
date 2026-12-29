@@ -247,3 +247,8 @@ footer .footer-secondary{display:block;margin-top:8px}
  .editor-sidebar { max-height:320px; overflow:auto; }
 }
 @media(prefers-reduced-motion:reduce) { .editorial-card { transition:none; }.editorial-card:hover { transform:none; } }
+.editor-layout > *, .editor-two > *, .editor-preview > * { min-width:0; }
+.editor-preview { max-width:100%; }
+.editor-preview h1,.editor-entry strong { overflow-wrap:anywhere; }
+.editor-preview .editorial-hero { max-width:100%; }
+.publishing-workspace input[type=file] { overflow:hidden; }
