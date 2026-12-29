@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { LatestFromLab, PublishedProjects, LabUpdates, PublishedStory } from "./Editorial";
+import { PublishingWorkspace } from "./PublishingWorkspace";
 import { IdeasForm } from "./IdeasForm";
 
 import { pageForPath, pages, wpuImage, type PageKey } from "./pages";
@@ -179,7 +181,7 @@ function Home() {
       </figure>
     </section>
     <OurOwnCredit/>
-    {wpuProject.approved && <FeaturedProject/>}
+    {wpuProject.approved && <FeaturedProject/>}<LatestFromLab/>
     <section className="participation-band" aria-labelledby="participation-heading">
       <div><p className="eyebrow">Participation starts with a question</p><h2 id="participation-heading">What would you like to improve?</h2><p>Bring a problem, an idea, or a project already underway.</p></div>
       <a className="cta" href="/magic-ideas">Explore MAGIC Ideas <span aria-hidden="true">→</span></a>
@@ -207,18 +209,20 @@ function Page({ page }: { page: PageKey }) {
     {page === "projects" && <><div className="projects-intro">
       <p className="page-lead">Questions worth working on. Explore the work, see where it stands, and find a way to contribute.</p>
       <a className="idea-cta" href="/magic-ideas">Explore MAGIC Ideas</a>
-    </div>{publishedProjects.length ? <div className="project-list">{publishedProjects.map(project => <ProjectCard key={project.slug} project={project}/>)}</div> : <Card title="Project catalogue in preparation"><p>No project entries have yet received publication approval. Projects will appear here with a clearly defined lifecycle status and review process.</p></Card>}</>}
+    </div>{publishedProjects.length ? <div className="project-list">{publishedProjects.map(project => <ProjectCard key={project.slug} project={project}/>)}</div> : <Card title="Project catalogue in preparation"><p>No project entries have yet received publication approval. Projects will appear here with a clearly defined lifecycle status and review process.</p></Card>}<PublishedProjects/></>}
     {page === "challenges" && <><p className="page-lead">Meaningful problems can become collaborative research opportunities.</p><Card title="Challenge programme in preparation"><p>Potential themes include accessible legal information, multilingual communication and accountable AI governance. No challenge is currently open for public submissions.</p></Card></>}
     {page === "ideas" && <>
       <p className="page-lead">Bring a problem, an idea, or a project that could help improve justice.</p>
       <p className="notice"><strong>Submissions not yet open.</strong> Try the form with fictional details. No personal information is being collected.</p>
       <IdeasForm/>
     </>}
-    {page === "insights" && <><p className="page-lead">Research, learning and exchange.</p><Card title="Editorial content in preparation"><p>Approved events, workshop summaries, announcements and publications will appear here following institutional review.</p></Card></>}
+    {page === "insights" && <><p className="page-lead">Research, learning and exchange.</p><LabUpdates/></>}
     {page === "collaborate" && <><p className="page-lead">Innovation works best when expertise and perspectives meet.</p><Card title="Collaboration pathways"><p>Future opportunities may include student participation, academic research, technical prototyping and institutional partnerships. A verified contact channel will be published after approval.</p></Card><p>Have a specific problem or project in mind? <a href="/magic-ideas">Explore MAGIC Ideas</a>.</p></>}
   </div>;
 }
 function App() {
+  const isWorkspace=window.location.pathname === "/publishing";
+  const isStory=/^\/(journal|projects)\/[^/]+\/?$/.test(window.location.pathname) && !window.location.pathname.includes("wpu-living-laboratory");
   const [page, setPage] = useState<PageKey>(route);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -227,6 +231,6 @@ function App() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => { document.title = pages[page].title; }, [page]);
-  return <><a className="skip-link" href="#main">Skip to content</a><header><a className="brand" href="/" aria-label="MAGIC JusTICe Lab">MAGIC <span className="justice-mark">JusTICe</span> Lab<small className="brand-parent">Jigme Singye Wangchuck School of Law</small></a><button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? "Close menu" : "Menu"}</button><nav id="site-nav" className={menuOpen ? "nav-open" : ""} aria-label="Main navigation">{navigation.filter(item => !["challenges", "insights"].includes(item.key)).map(item => <a aria-current={(page === "wpu" ? "projects" : page) === item.key ? "page" : undefined} key={item.key} href={pages[item.key].path}>{item.label}</a>)}</nav></header><main id="main"><Page page={page}/></main><footer><div>MAGIC <span className="justice-mark">JusTICe</span> Lab · Part of {wordmark} at Jigme Singye Wangchuck School of Law, Bhutan.</div><a className="ourown-footer-credit" href={ourOwnUrl}>Computing powered by OurOwn · Metazone Digital</a><nav className="footer-nav" aria-label="Further information"><a href="/insights-and-events">Insights & Events</a><a href="/innovation-challenges">Innovation Challenges</a></nav><span className="footer-secondary">Imagine Better Justice. Build It Together. · Content subject to institutional approval.</span></footer></>;
+  return <><a className="skip-link" href="#main">Skip to content</a><header><a className="brand" href="/" aria-label="MAGIC JusTICe Lab">MAGIC <span className="justice-mark">JusTICe</span> Lab<small className="brand-parent">Jigme Singye Wangchuck School of Law</small></a><button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? "Close menu" : "Menu"}</button><nav id="site-nav" className={menuOpen ? "nav-open" : ""} aria-label="Main navigation">{navigation.filter(item => !["challenges", "insights"].includes(item.key)).map(item => <a aria-current={(page === "wpu" ? "projects" : page) === item.key ? "page" : undefined} key={item.key} href={pages[item.key].path}>{item.label}</a>)}</nav></header><main id="main">{isWorkspace ? <PublishingWorkspace/> : isStory ? <PublishedStory/> : <Page page={page}/>}</main><footer><div>MAGIC <span className="justice-mark">JusTICe</span> Lab · Part of {wordmark} at Jigme Singye Wangchuck School of Law, Bhutan.</div><a className="ourown-footer-credit" href={ourOwnUrl}>Computing powered by OurOwn · Metazone Digital</a><nav className="footer-nav" aria-label="Further information"><a href="/insights-and-events">Insights & Events</a><a href="/innovation-challenges">Innovation Challenges</a><a href="/publishing">Editor workspace</a></nav><span className="footer-secondary">Imagine Better Justice. Build It Together. · Content subject to institutional approval.</span></footer></>;
 }
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);

@@ -20,6 +20,12 @@ jobs:
           node-version: "22"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm run typecheck && npm test && npm run build
+      - name: Install browser checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/media-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/media-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify publishing against isolated local R2
+        run: NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" bash scripts/verify-publishing.sh
       - run: npx wrangler deploy --env staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -32,8 +38,6 @@ jobs:
           PUBLIC_IMAGE_BASE: https://magic-justice-lab.mightymaxworks.workers.dev/images
       - name: Check hero and gallery at desktop and mobile widths
         run: |
-          npm install --prefix "$RUNNER_TEMP/media-browser" --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/media-browser/node_modules/.bin/playwright" install --with-deps chromium
           NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" node scripts/verify-staging-media.mjs
       - name: Save desktop and mobile review images
         if: always()
@@ -41,4 +45,13 @@ jobs:
         with:
           name: phase2-desktop-mobile
           path: artifacts/phase2/
+          if-no-files-found: warn
+      - name: Verify live stories and editor preview
+        run: NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" node scripts/verify-publishing.mjs
+      - name: Save publishing desktop and mobile review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-publishing-desktop-mobile
+          path: artifacts/phase3/
           if-no-files-found: warn

@@ -136,3 +136,16 @@ Open `http://127.0.0.1:8787/api/ideas/test-queue/reviewer` to walk through the l
 - Verify desktop and mobile visitor journeys on the live domain, including keyboard navigation and mobile menu.
 - Save screenshots as a deployment artifact for visual review.
 - Phase 3 publishing and live intake remain separate tracked milestones.
+
+## Phase 3 — Editorial foundation (29 December 2026)
+
+- [x] Reusable project/update content contract and image-led public story pages.
+- [x] Homepage Latest from the Lab and published Lab updates catalogue.
+- [x] Publishing desk: drafts, preview, explicit publish/unpublish/delete, conflict checks.
+- [x] R2 binary image uploads; draft images private; original artist impressions untouched.
+- [x] Protected API, no default credential, same-origin writes, bounded payloads.
+- [x] Test suite and isolated local-R2 desktop/mobile publishing lifecycle checks added.
+- [ ] Activate live publishing: platform administrator must set encrypted `PUBLISHING_ADMIN_TOKEN` on the Worker. No account credential is available to this session.
+- [ ] Named editor identity, delegated approval, revision restoration and media retention management (future release).
+
+See `docs/EDITORIAL-PUBLISHING.md`. MAGIC Ideas real intake remains a separate later phase.
