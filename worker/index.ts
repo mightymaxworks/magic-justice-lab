@@ -66,7 +66,7 @@ export default {
         headers: { "Content-Type": "application/xml; charset=utf-8" },
       });
     }
-    const storyPath=/^\/(journal|projects)\/[^/]+\/?$/.test(url.pathname) && !url.pathname.includes('wpu-living-laboratory');
+    const storyPath=/^\/(journal|projects)\/[^/]+\/?$/.test(url.pathname) && url.pathname.replace(/\/$/,'') !== '/projects/wpu-living-laboratory';
     if(storyPath && (request.method==='GET' || request.method==='HEAD')) {
       const {state}=await readEditorial(env);
       const entry=state.published.find(item=>entryPath(item)===url.pathname.replace(/\/$/,''));

@@ -57,6 +57,14 @@ try {
    await page.getByRole('button',{name:'Unpublish',exact:true}).click();await page.getByRole('button',{name:'Confirm unpublish',exact:true}).click();await page.getByRole('status').filter({hasText:'Unpublished.'}).waitFor();
    assert.equal((await page.request.get(base+'/journal/workflow-check-'+width)).status(),404);assert.equal((await page.request.get(base+path)).status(),404);
    await page.getByRole('button',{name:'Delete entry',exact:true}).click();await page.getByRole('button',{name:'Confirm delete',exact:true}).click();await page.getByRole('status').filter({hasText:'Entry removed.'}).waitFor();
+   const projectState=await (await page.request.get(base+'/api/publishing',{headers:apiHeaders})).json();
+   const project={...item,id:crypto.randomUUID(),kind:'project',slug:'fictional-project-'+width,title:'Fictional project check',stage:'Proposed'};
+   const createdProject=await page.request.post(base+'/api/publishing',{headers:apiHeaders,data:{action:'publish',entry:project,version:projectState.version}});assert.equal(createdProject.status(),200);
+   const projectVersion=(await createdProject.json()).version;
+   const visitor=await browser.newPage({viewport:{width,height:900}});
+   await visitor.goto(base+'/projects');await visitor.getByRole('link',{name:/Proposed Fictional project check/}).click();await visitor.getByRole('heading',{name:'Fictional project check',exact:true}).waitFor();await visitor.close();
+   const deletedProject=await page.request.post(base+'/api/publishing',{headers:apiHeaders,data:{action:'delete',entry:project,version:projectVersion}});assert.equal(deletedProject.status(),200);
+   await page.getByRole('button',{name:'Reload workspace',exact:true}).click();await page.getByRole('status').filter({hasText:'Workspace loaded.'}).waitFor();
   }
   await page.screenshot({path:`artifacts/phase3/${width}-workspace.png`,fullPage:true});
   await page.getByRole('button',{name:'Sign out',exact:true}).click();

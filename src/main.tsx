@@ -222,7 +222,7 @@ function Page({ page }: { page: PageKey }) {
 }
 function App() {
   const isWorkspace=window.location.pathname === "/publishing";
-  const isStory=/^\/(journal|projects)\/[^/]+\/?$/.test(window.location.pathname) && !window.location.pathname.includes("wpu-living-laboratory");
+  const isStory=/^\/(journal|projects)\/[^/]+\/?$/.test(window.location.pathname) && window.location.pathname.replace(/\/$/,"") !== "/projects/wpu-living-laboratory";
   const [page, setPage] = useState<PageKey>(route);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -230,7 +230,7 @@ function App() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  useEffect(() => { document.title = pages[page].title; }, [page]);
+  useEffect(() => { if (!isStory) document.title = isWorkspace ? "Publishing workspace | MAGIC JusTICe Lab" : pages[page].title; }, [page, isWorkspace, isStory]);
   return <><a className="skip-link" href="#main">Skip to content</a><header><a className="brand" href="/" aria-label="MAGIC JusTICe Lab">MAGIC <span className="justice-mark">JusTICe</span> Lab<small className="brand-parent">Jigme Singye Wangchuck School of Law</small></a><button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(v => !v)}>{menuOpen ? "Close menu" : "Menu"}</button><nav id="site-nav" className={menuOpen ? "nav-open" : ""} aria-label="Main navigation">{navigation.filter(item => !["challenges", "insights"].includes(item.key)).map(item => <a aria-current={(page === "wpu" ? "projects" : page) === item.key ? "page" : undefined} key={item.key} href={pages[item.key].path}>{item.label}</a>)}</nav></header><main id="main">{isWorkspace ? <PublishingWorkspace/> : isStory ? <PublishedStory/> : <Page page={page}/>}</main><footer><div>MAGIC <span className="justice-mark">JusTICe</span> Lab · Part of {wordmark} at Jigme Singye Wangchuck School of Law, Bhutan.</div><a className="ourown-footer-credit" href={ourOwnUrl}>Computing powered by OurOwn · Metazone Digital</a><nav className="footer-nav" aria-label="Further information"><a href="/insights-and-events">Insights & Events</a><a href="/innovation-challenges">Innovation Challenges</a><a href="/publishing">Editor workspace</a></nav><span className="footer-secondary">Imagine Better Justice. Build It Together. · Content subject to institutional approval.</span></footer></>;
 }
 createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);
