@@ -3,11 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [develop]
+concurrency:
+  group: magic-justice-lab-staging
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
     environment: staging
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +20,38 @@ jobs:
           node-version: "22"
       - run: npm install --no-audit --no-fund
       - run: npm run lint && npm run typecheck && npm test && npm run build
+      - name: Install browser checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/media-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/media-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify publishing against isolated local R2
+        run: NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" bash scripts/verify-publishing.sh
       - run: npx wrangler deploy --env staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Publish and verify approved R2 images
+        run: bash scripts/publish-lab-images.sh media/publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUBLIC_IMAGE_BASE: https://magic-justice-lab.mightymaxworks.workers.dev/images
+      - name: Check hero and gallery at desktop and mobile widths
+        run: |
+          NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" node scripts/verify-staging-media.mjs
+      - name: Save desktop and mobile review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-desktop-mobile
+          path: artifacts/phase2/
+          if-no-files-found: warn
+      - name: Verify live stories and editor preview
+        run: NODE_PATH="$RUNNER_TEMP/media-browser/node_modules" node scripts/verify-publishing.mjs
+      - name: Save publishing desktop and mobile review images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-publishing-desktop-mobile
+          path: artifacts/phase3/
+          if-no-files-found: warn
