@@ -145,7 +145,7 @@ Open `http://127.0.0.1:8787/api/ideas/test-queue/reviewer` to walk through the l
 - [x] R2 binary image uploads; draft images private; original artist impressions untouched.
 - [x] Protected API, no default credential, same-origin writes, bounded payloads.
 - [x] All 20 tests pass. Isolated local-R2 publishing lifecycle passed on desktop (1440px) and mobile (390px), including private uploads, project pages, stale edits and unpublishing.
-- [ ] Final live editor preview layout check (release follow-up in progress).
+- [x] Final live desktop/mobile story and editor preview checks passed. CI and deployment run 52425463684 (attempt 2) succeeded for code commit 22c79c02. Screenshots reviewed; a transient immediate post-deploy homepage load failure cleared on the verification rerun.
 - [ ] Activate live publishing: platform administrator must set encrypted `PUBLISHING_ADMIN_TOKEN` on the Worker. No account credential is available to this session.
 - [ ] Named editor identity, delegated approval, revision restoration and media retention management (future release).
 
